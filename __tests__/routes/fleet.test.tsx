@@ -52,14 +52,14 @@ const conversation = (
     updated_at: "2026-12-11T08:00:00Z",
   }) as AppConversation;
 
-function renderPage() {
+function renderPage(entry = "/fleet") {
   return render(
     <QueryClientProvider
       client={
         new QueryClient({ defaultOptions: { queries: { retry: false } } })
       }
     >
-      <MemoryRouter initialEntries={["/fleet"]}>
+      <MemoryRouter initialEntries={[entry]}>
         <FleetPage />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -111,17 +111,13 @@ describe("FleetPage", () => {
     sessionStorage.clear();
   });
 
-  it("polls every machine at once and groups conversations by machine", async () => {
+  it("polls every machine at once without switching the active backend", async () => {
     renderPage();
 
-    const vmGroup = await screen.findByTestId("fleet-group-build-vm");
-    expect(await within(vmGroup).findByText("Fix login bug")).toBeVisible();
-    expect(within(vmGroup).getByText("Review migration")).toBeVisible();
-
-    // A conversation on another machine opens in a tab pinned to it.
-    const [row] = within(vmGroup).getAllByTestId("fleet-conversation-row");
-    expect(row).toHaveAttribute("href", "/conversations/c1?backend=build-vm");
-    expect(row).toHaveAttribute("target", "_blank");
+    const vmCard = await screen.findByTestId("fleet-machine-build-vm");
+    expect(
+      await within(vmCard).findByTestId("fleet-machine-counts"),
+    ).toBeVisible();
 
     const deadCard = screen.getByTestId("fleet-machine-dead-vm");
     expect(
@@ -135,6 +131,14 @@ describe("FleetPage", () => {
       AgentServerConversationService.searchBackendConversations,
     ).toHaveBeenCalledTimes(3);
     expect(getActiveBackend().backend.id).toBe(laptop.id);
+  });
+
+  it("opens a machine's task box when linked from the sidebar", async () => {
+    renderPage("/fleet?task=build-vm");
+
+    expect(
+      await screen.findByTestId("fleet-task-input-build-vm"),
+    ).toBeVisible();
   });
 
   it("starts a task on another machine without switching this tab's backend", async () => {

@@ -6,7 +6,11 @@ import { ExecutionStatus } from "#/types/agent-server/core/base/common";
 import { ConversationStatusDot } from "#/components/features/conversation-panel/conversation-status-dot";
 import { NavigationLink } from "#/components/shared/navigation-link";
 import { formatTimeDelta } from "#/utils/format-time-delta";
-import { fleetConversationPath } from "./fleet-paths";
+import { cn } from "#/utils/utils";
+import {
+  fleetConversationPath,
+  keepThisTabOnActiveBackend,
+} from "./fleet-paths";
 
 function statusLabelKey(status: AppConversation["execution_status"]): string {
   switch (status) {
@@ -32,6 +36,9 @@ interface FleetConversationRowProps {
   backend: Backend;
   isActiveBackend: boolean;
   conversation: AppConversation;
+  /** Shown before the status in the flat, all-machines view. */
+  machineName?: string;
+  isSelected?: boolean;
 }
 
 /**
@@ -43,6 +50,8 @@ export function FleetConversationRow({
   backend,
   isActiveBackend,
   conversation,
+  machineName,
+  isSelected = false,
 }: FleetConversationRowProps) {
   const { t } = useTranslation("openhands");
   const content = (
@@ -59,6 +68,7 @@ export function FleetConversationRow({
           {conversation.title || t(I18nKey.FLEET$UNTITLED)}
         </span>
         <span className="truncate text-xs text-muted">
+          {machineName ? `${machineName} · ` : ""}
           {t(statusLabelKey(conversation.execution_status))}
           {conversation.updated_at
             ? ` · ${formatTimeDelta(conversation.updated_at)}`
@@ -67,14 +77,17 @@ export function FleetConversationRow({
       </span>
     </>
   );
-  const className =
-    "flex items-start gap-2 rounded-md px-2 py-1.5 hover:bg-contrast/5";
+  const className = cn(
+    "flex items-start gap-2 rounded-md px-2 py-1.5 hover:bg-contrast/5",
+    isSelected && "bg-contrast/10",
+  );
 
   if (isActiveBackend) {
     return (
       <NavigationLink
         to={`/conversations/${conversation.id}`}
         data-testid="fleet-conversation-row"
+        aria-current={isSelected ? "page" : undefined}
         className={className}
       >
         {content}
@@ -86,6 +99,7 @@ export function FleetConversationRow({
       href={fleetConversationPath(backend, conversation.id)}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={keepThisTabOnActiveBackend}
       data-testid="fleet-conversation-row"
       className={className}
     >

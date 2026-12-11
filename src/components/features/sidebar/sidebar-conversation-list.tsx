@@ -1,3 +1,4 @@
+import React from "react";
 import { getMarsBridge } from "#/api/mars/mars-tunnel-backend";
 import { ConversationPanel } from "#/components/features/conversation-panel/conversation-panel";
 import { useActiveBackend } from "#/contexts/active-backend-context";
@@ -5,6 +6,13 @@ import { ProjectSidebar } from "#/components/features/projects/project-sidebar/p
 import { useProjectView } from "#/hooks/query/use-conversation-project";
 import { useOptionalConversationId } from "#/hooks/use-conversation-id";
 import { MarsSessionPanel } from "./mars-session-panel";
+import {
+  getSnapshot,
+  subscribeActiveBackend,
+} from "#/api/backend-registry/active-store";
+import { FleetSidebarPanel } from "#/components/features/fleet/fleet-sidebar-panel";
+import { FleetViewToggle } from "#/components/features/fleet/fleet-view-toggle";
+import { useFleetSidebarView } from "#/components/features/fleet/fleet-sidebar-view";
 
 interface SidebarConversationListProps {
   /**
@@ -33,6 +41,12 @@ export function SidebarConversationList({
   collapsed,
 }: SidebarConversationListProps) {
   const { backend } = useActiveBackend();
+  const { backends } = React.useSyncExternalStore(
+    subscribeActiveBackend,
+    getSnapshot,
+    getSnapshot,
+  );
+  const [fleetView, setFleetView] = useFleetSidebarView();
   const projectView = useProjectView();
   const { conversationId } = useOptionalConversationId();
 
@@ -57,14 +71,29 @@ export function SidebarConversationList({
     );
   }
 
+  // With two or more machines registered, the list spans all of them: grouped
+  // by machine or flat by recent activity. "Active machine" keeps the full
+  // single-backend list with its filters, pins, and tags.
+  const showFleet = backends.length > 1 && !showMarsSessions;
+  const fleetListView = showFleet && fleetView !== "active" ? fleetView : null;
+
   return (
     <div className="flex flex-col flex-1 min-h-0">
+      {showFleet && (
+        <FleetViewToggle
+          value={fleetView}
+          onChange={setFleetView}
+          showTitle={fleetListView !== null}
+        />
+      )}
       {/* Avoid overflow-hidden here: ConversationPanel's header uses `-ml-2.5` +
           `w-[calc(100%+0.625rem)]` to full-bleed the divider with `md:pr-0` on
           the aside; clipping would inset the border. Scroll stays on the inner
           list. */}
       <div className="flex min-h-0 w-full flex-1 flex-col">
-        {showMarsSessions ? (
+        {fleetListView ? (
+          <FleetSidebarPanel view={fleetListView} />
+        ) : showMarsSessions ? (
           <MarsSessionPanel backend={backend} />
         ) : (
           <ConversationPanel />

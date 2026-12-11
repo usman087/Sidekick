@@ -8,7 +8,6 @@ import {
   Server,
   Settings,
   FolderKanban,
-  Network,
 } from "lucide-react";
 import { OpenHandsLogoButton } from "#/components/shared/buttons/openhands-logo-button";
 import { NavigationLink } from "#/components/shared/navigation-link";
@@ -55,7 +54,6 @@ import { useProjectView } from "#/hooks/query/use-conversation-project";
 import { NEW_PROJECT_PATH, PROJECTS_PATH } from "#/utils/project-paths";
 import { useNavigation } from "#/context/navigation-context";
 
-const FLEET_PATH = "/fleet";
 const ICON_SIZE = 18;
 const SIDEBAR_LOGO_WIDTH = 34;
 const SIDEBAR_LOGO_HEIGHT = Math.round((SIDEBAR_LOGO_WIDTH * 30) / 46);
@@ -310,13 +308,6 @@ export function SidebarRailBody({
                 }}
               />
             )}
-            <SidebarNavLink
-              to={FLEET_PATH}
-              label={t(I18nKey.FLEET$NAV_LABEL)}
-              testId="sidebar-fleet-link"
-              collapsed={collapsed}
-              icon={<Network width={ICON_SIZE} height={ICON_SIZE} />}
-            />
             {hasAutomationInterface() && isFactoriesSupported && (
               <SidebarNavLink
                 to={FACTORIES_PATH}

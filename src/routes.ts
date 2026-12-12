@@ -23,6 +23,7 @@ export default [
     route("apps", "routes/canvas-extensions.tsx"),
     route("extensions/:extensionName/*", "routes/canvas-extension-page.tsx"),
     route("mcp", "routes/mcp.tsx"),
+    route("fleet", "routes/fleet.tsx"),
     route("projects/:projectId", "routes/project.tsx"),
     route("settings", "routes/settings.tsx", [
       index("routes/settings-index.tsx"),

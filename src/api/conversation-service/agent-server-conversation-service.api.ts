@@ -745,6 +745,8 @@ export interface CreateConversationOptions {
   gitlabBroker?: GitLabBrokerSelection;
 }
 
+const FLEET_PROBE_TIMEOUT_MS = 8000;
+
 class AgentServerConversationService {
   static async answerAskUser(
     conversationId: string,
@@ -1450,6 +1452,33 @@ class AgentServerConversationService {
     ).searchConversations({
       limit,
       page_id: pageId,
+      sort_order: ConversationSortOrder.UPDATED_AT_DESC,
+    });
+
+    return readConversationSearchPage(data);
+  }
+
+  /**
+   * List the most recent conversations of a registered backend that need not
+   * be the active one. The fleet dashboard uses it to show every machine at
+   * once without switching the active backend.
+   */
+  static async searchBackendConversations(
+    backend: Backend,
+    limit: number = 20,
+  ): Promise<AppConversationPage> {
+    if (backend.kind === "cloud") {
+      return searchCloudConversations(limit, undefined, backend);
+    }
+
+    const data = await new ConversationClient(
+      getAgentServerClientOptions({
+        host: backend.host,
+        sessionApiKey: backend.apiKey || null,
+        timeout: FLEET_PROBE_TIMEOUT_MS,
+      }),
+    ).searchConversations({
+      limit,
       sort_order: ConversationSortOrder.UPDATED_AT_DESC,
     });
 

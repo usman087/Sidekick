@@ -91,8 +91,11 @@ export function pickCloudBackendForLaunch(): Backend | null {
 export async function searchCloudConversations(
   limit: number = 20,
   pageId?: string,
+  // The fleet dashboard lists every registered backend at once, so it names
+  // the backend instead of using the active one.
+  backendOverride?: Backend,
 ): Promise<AppConversationPage> {
-  const backend = getActiveCloudBackend();
+  const backend = backendOverride ?? getActiveCloudBackend();
   const params = new URLSearchParams();
   params.set("limit", String(limit));
   if (pageId) params.set("page_id", pageId);
